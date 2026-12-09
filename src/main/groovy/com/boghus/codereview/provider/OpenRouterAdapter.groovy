@@ -81,9 +81,9 @@ class OpenRouterAdapter implements AiProvider {
             String content = extractContent(parsed)
             if (!content?.trim()) {
                 throw new AiProviderException(
-                    AiProviderErrorCategory.UNKNOWN,
+                    AiProviderErrorCategory.EMPTY_RESPONSE,
                     "OpenRouter responded successfully but returned no content for model '${model}'.",
-                    null
+                    new IllegalStateException("OpenRouter empty response: ${describeEmptyResponse(parsed)}")
                 )
             }
             return content.trim()
@@ -139,6 +139,41 @@ class OpenRouterAdapter implements AiProvider {
         if (!(message instanceof Map)) return null
         Object content = ((Map) message).get('content')
         return content instanceof String ? (String) content : null
+    }
+
+    /**
+     * Summarizes why a successful response had no usable content, using only
+     * response metadata. Message text and reasoning text are never included.
+     */
+    static String describeEmptyResponse(Object response) {
+        Map root = response instanceof Map ? (Map) response : [:]
+        Object choices = root.get('choices')
+        Object firstChoice = choices instanceof List && !((List) choices).isEmpty() ? ((List) choices).get(0) : null
+        Map choice = firstChoice instanceof Map ? (Map) firstChoice : [:]
+        Map message = choice.get('message') instanceof Map ? (Map) choice.get('message') : [:]
+        Map usage = root.get('usage') instanceof Map ? (Map) root.get('usage') : [:]
+        Map completionDetails = usage.get('completion_tokens_details') instanceof Map
+            ? (Map) usage.get('completion_tokens_details')
+            : [:]
+        Object reasoning = message.get('reasoning')
+        Object error = choice.get('error') instanceof Map ? choice.get('error') : root.get('error')
+        Object errorCode = error instanceof Map ? ((Map) error).get('code') : null
+
+        List<String> parts = [
+            "id=${root.get('id')}".toString(),
+            "model=${root.get('model')}".toString(),
+            "provider=${root.get('provider')}".toString(),
+            "choices=${choices instanceof List ? ((List) choices).size() : 0}".toString(),
+            "finish_reason=${choice.get('finish_reason')}".toString(),
+            "native_finish_reason=${choice.get('native_finish_reason')}".toString(),
+            "completion_tokens=${usage.get('completion_tokens')}".toString(),
+            "reasoning_tokens=${completionDetails.get('reasoning_tokens')}".toString(),
+            "reasoning_present=${reasoning instanceof String && ((String) reasoning).trim()}".toString()
+        ]
+        if (errorCode != null) {
+            parts << "error_code=${errorCode}".toString()
+        }
+        parts.join(', ')
     }
 
     static AiProviderException translateStatus(int status) {

@@ -93,7 +93,7 @@ Keep Gemini as the primary provider and configure an optional backup independent
     backup-model: openrouter/free
 ```
 
-The backup is attempted only when the primary provider fails with a retryable availability category: quota/rate limit, timeout, network failure, or temporary server unavailability. Authentication, invalid request, unsupported provider, and other non-retryable errors are reported without silently switching providers. Configure all three backup inputs together; omit all of them to keep the current single-provider behavior.
+The backup is attempted only when the primary provider fails with a retryable availability category: quota/rate limit, timeout, network failure, or temporary server unavailability. Authentication, invalid request, empty response, unsupported provider, and other non-retryable errors are reported without silently switching providers. Configure all three backup inputs together; omit all of them to keep the current single-provider behavior.
 
 Open a PR and let Code Review Agent by boghus review it.
 

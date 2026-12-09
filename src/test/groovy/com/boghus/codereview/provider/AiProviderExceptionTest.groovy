@@ -30,6 +30,7 @@ class AiProviderExceptionTest {
             AiProviderErrorCategory.NETWORK,
             AiProviderErrorCategory.UNAVAILABLE,
             AiProviderErrorCategory.INVALID_REQUEST,
+            AiProviderErrorCategory.EMPTY_RESPONSE,
             AiProviderErrorCategory.UNKNOWN
         )
     }

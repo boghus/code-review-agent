@@ -13,5 +13,6 @@ enum AiProviderErrorCategory {
     NETWORK,
     UNAVAILABLE,
     INVALID_REQUEST,
+    EMPTY_RESPONSE,
     UNKNOWN
 }
