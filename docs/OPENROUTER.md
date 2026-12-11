@@ -25,5 +25,6 @@ The adapter uses the OpenAI-compatible Chat Completions endpoint and the JDK HTT
 - HTTP 400/404/422: invalid request or model identifier.
 - HTTP 408/504: timeout.
 - Other errors: provider failure.
+- HTTP 2xx without message content: empty response (`EMPTY_RESPONSE`). It does not trigger the backup provider. The runner log records only response metadata (generation id, routed model and provider, `finish_reason`, `native_finish_reason`, token usage and error code), never the message or reasoning text.
 
 The action remains non-blocking when provider calls fail. Free model selection is not deterministic; use a specific model ID ending in :free if you need to pin a model, after verifying it is currently available.
