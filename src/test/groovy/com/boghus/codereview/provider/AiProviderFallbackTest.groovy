@@ -77,10 +77,11 @@ class AiProviderFallbackTest {
     }
 
     @Test
-    void 'does not use backup for authentication invalid request or unknown failures'() {
+    void 'does not use backup for authentication invalid request empty response or unknown failures'() {
         for (AiProviderErrorCategory category : [
             AiProviderErrorCategory.AUTHENTICATION,
             AiProviderErrorCategory.INVALID_REQUEST,
+            AiProviderErrorCategory.EMPTY_RESPONSE,
             AiProviderErrorCategory.UNKNOWN
         ]) {
             FakeProvider primary = new FakeProvider(

@@ -93,7 +93,7 @@ Keep Gemini as the primary provider and configure an optional backup independent
     backup-model: openrouter/free
 ```
 
-The backup is attempted only when the primary provider fails with a retryable availability category: quota/rate limit, timeout, network failure, or temporary server unavailability. Authentication, invalid request, unsupported provider, and other non-retryable errors are reported without silently switching providers. Configure all three backup inputs together; omit all of them to keep the current single-provider behavior.
+The backup is attempted only when the primary provider fails with a retryable availability category: quota/rate limit, timeout, network failure, or temporary server unavailability. Authentication, invalid request, empty response, unsupported provider, and other non-retryable errors are reported without silently switching providers. Configure all three backup inputs together; omit all of them to keep the current single-provider behavior.
 
 Open a PR and let Code Review Agent by boghus review it.
 
@@ -337,7 +337,7 @@ You can also omit the input entirely and keep the built-in rules:
 
 ### 📝 How the rules file works
 
-The default rules are maintained in [`src/main/resources/com/boghus/codereview/default-review-rules.md`](src/main/resources/com/boghus/codereview/default-review-rules.md) and shipped with the Action. They apply automatically when `rules-path` is absent or empty.
+The default rules are maintained in [`src/main/resources/com/boghus/codereview/default-review-rules.md`](src/main/resources/com/boghus/codereview/default-review-rules.md) and shipped with the Action. They apply automatically when `rules-path` is absent or empty. Other repository files, such as `AGENTS.md`, are never loaded automatically; only the file configured in `rules-path` is read.
 
 A custom rules file is a Markdown document containing the conventions and checks you want the AI reviewer to apply to the Pull Request. When `rules-path` is set, that file **replaces** the built-in rules; it is read from the PR base ref, not from the proposed changes. Keep rules concrete, testable, and actionable. Prefer behavior and risk criteria over subjective formatting preferences.
 

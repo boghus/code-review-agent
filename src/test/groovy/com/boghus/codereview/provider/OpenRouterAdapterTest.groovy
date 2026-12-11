@@ -39,6 +39,50 @@ class OpenRouterAdapterTest {
     }
 
     @Test
+    void 'describes an empty response with metadata only'() {
+        Map<String, Object> response = [
+            id     : 'gen-123',
+            model  : 'vendor/reasoning-model:free',
+            provider: 'SomeProvider',
+            choices: [[
+                finish_reason       : 'length',
+                native_finish_reason: 'max_tokens',
+                message             : [role: 'assistant', content: '', reasoning: 'private chain of thought']
+            ]],
+            usage  : [completion_tokens: 8192, completion_tokens_details: [reasoning_tokens: 8192]]
+        ]
+
+        String description = OpenRouterAdapter.describeEmptyResponse(response)
+
+        assertThat(description).isEqualTo(
+            'id=gen-123, model=vendor/reasoning-model:free, provider=SomeProvider, choices=1, ' +
+                'finish_reason=length, native_finish_reason=max_tokens, completion_tokens=8192, ' +
+                'reasoning_tokens=8192, reasoning_present=true'
+        )
+        assertThat(description).doesNotContain('private chain of thought')
+        assertThat(RuntimeErrorSanitizer.sanitize(description)).isEqualTo(description)
+    }
+
+    @Test
+    void 'describes an empty response that carries a provider error code'() {
+        Map<String, Object> response = [
+            model  : 'vendor/model:free',
+            choices: [[finish_reason: 'error', message: [content: null], error: [code: 502, message: 'upstream detail']]]
+        ]
+
+        String description = OpenRouterAdapter.describeEmptyResponse(response)
+
+        assertThat(description).contains('finish_reason=error', 'error_code=502', 'reasoning_present=false')
+        assertThat(description).doesNotContain('upstream detail')
+    }
+
+    @Test
+    void 'describes a response without choices'() {
+        assertThat(OpenRouterAdapter.describeEmptyResponse([choices: []])).contains('choices=0', 'finish_reason=null')
+        assertThat(OpenRouterAdapter.describeEmptyResponse('not-json')).contains('choices=0')
+    }
+
+    @Test
     void 'rejects blank API key and model'() {
         assertThatThrownBy { new OpenRouterAdapter(' ', 'openrouter/free') }
             .isInstanceOf(IllegalArgumentException.class)

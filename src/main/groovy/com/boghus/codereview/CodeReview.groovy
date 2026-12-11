@@ -8,7 +8,9 @@ import com.boghus.codereview.provider.AiProvider
 import com.boghus.codereview.provider.AiProviderException
 import com.boghus.codereview.provider.AiProviderFallback
 import com.boghus.codereview.provider.AiProviderFactory
+import com.boghus.codereview.provider.AiProviderType
 import com.boghus.codereview.provider.GeminiAdapter
+import com.boghus.codereview.provider.OpenRouterAdapter
 import com.boghus.codereview.provider.ReviewRequest
 import com.boghus.codereview.provider.RuntimeErrorSanitizer
 import com.boghus.codereview.review.DiffAnalyzer
@@ -183,6 +185,17 @@ class CodeReview {
         }
     }
 
+    static int maxOutputTokens(AiProviderType type) {
+        switch (type) {
+            case AiProviderType.GEMINI:
+                return GeminiAdapter.MAX_OUTPUT_TOKENS
+            case AiProviderType.OPENROUTER:
+                return OpenRouterAdapter.MAX_OUTPUT_TOKENS
+            default:
+                return 0
+        }
+    }
+
     private static void logTrace(
         ActionInputs inputs,
         DiffAnalyzer analyzer,
@@ -192,9 +205,7 @@ class CodeReview {
         AiProvider selectedProvider,
         String selectedModel
     ) {
-        int maxOutputTokens = selectedProvider.type() == com.boghus.codereview.provider.AiProviderType.GEMINI
-            ? GeminiAdapter.MAX_OUTPUT_TOKENS
-            : 0
+        int maxOutputTokens = maxOutputTokens(selectedProvider.type())
         ReviewTrace.create(
             inputs.repository,
             inputs.pullRequest,
